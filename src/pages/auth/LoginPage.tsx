@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, CircleDollarSign, Building2, LogIn, AlertCircle } from 'lucide-react';
+import { User, CircleDollarSign, Building2, LogIn, AlertCircle, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import TwoFactorModal from '../../components/auth/TwoFactorModal';
 import { UserRole } from '../../types';
 
 export const LoginPage: React.FC = () => {
@@ -12,22 +13,56 @@ export const LoginPage: React.FC = () => {
   const [role, setRole] = useState<UserRole>('entrepreneur');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [show2FA, setShow2FA] = useState(false);
   
   const { login } = useAuth();
   const navigate = useNavigate();
   
+  // Step 1: Validate credentials and show 2FA
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!email || !password) {
+      setError('Please enter both email and password');
+      return;
+    }
+
     setIsLoading(true);
     
-    try {
-      await login(email, password, role);
-      // Redirect based on user role
-      navigate(role === 'entrepreneur' ? '/dashboard/entrepreneur' : '/dashboard/investor');
-    } catch (err) {
-      setError((err as Error).message);
+    // Simulate API call
+    setTimeout(() => {
       setIsLoading(false);
+      // Show 2FA modal
+      setShow2FA(true);
+    }, 1000);
+  };
+
+  // Step 2: Verify 2FA code and login
+  const handle2FAVerify = async (code: string) => {
+    if (code.length !== 6) {
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      
+      // Call login with the role selected
+      await login(email, password, role);
+      
+      // Close 2FA modal
+      setShow2FA(false);
+      
+      // Navigate to appropriate dashboard
+      const dashboardPath = role === 'entrepreneur' 
+        ? '/dashboard/entrepreneur' 
+        : '/dashboard/investor';
+      
+      navigate(dashboardPath);
+    } catch (err) {
+      setError((err as Error).message || 'Login failed');
+      setIsLoading(false);
+      setShow2FA(false);
     }
   };
   
@@ -48,10 +83,7 @@ export const LoginPage: React.FC = () => {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
           <div className="w-12 h-12 bg-primary-600 rounded-md flex items-center justify-center">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
-              <path d="M20 7H4C2.89543 7 2 7.89543 2 9V19C2 20.1046 2.89543 21 4 21H20C21.1046 21 22 20.1046 22 19V9C22 7.89543 21.1046 7 20 7Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M16 21V5C16 3.89543 15.1046 3 14 3H10C8.89543 3 8 3.89543 8 5V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <Shield size={32} className="text-white" />
           </div>
         </div>
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
@@ -59,6 +91,10 @@ export const LoginPage: React.FC = () => {
         </h2>
         <p className="mt-2 text-center text-sm text-gray-600">
           Connect with investors and entrepreneurs
+        </p>
+        <p className="mt-2 text-center text-xs text-gray-500">
+          <Shield size={12} className="inline mr-1" />
+          Protected by 2FA authentication
         </p>
       </div>
 
@@ -150,7 +186,7 @@ export const LoginPage: React.FC = () => {
               isLoading={isLoading}
               leftIcon={<LogIn size={18} />}
             >
-              Sign in
+              {isLoading ? 'Verifying...' : 'Continue to 2FA'}
             </Button>
           </form>
           
@@ -204,6 +240,14 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 2FA Modal */}
+      <TwoFactorModal
+        isOpen={show2FA}
+        onClose={() => setShow2FA(false)}
+        onVerify={handle2FAVerify}
+        email={email}
+      />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { Menu, X, Bell, MessageCircle, User, LogOut, Building2, CircleDollarSign
 import { useAuth } from '../../context/AuthContext';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
+import { VideoCallButton } from '../video/VideoCallButton';
 
 export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -73,6 +74,9 @@ export const Navbar: React.FC = () => {
           <div className="hidden md:flex md:items-center md:ml-6">
             {user ? (
               <div className="flex items-center space-x-4">
+                {/* Video Call Button */}
+                <VideoCallButton variant="icon" />
+
                 {navLinks.map((link, index) => (
                   <Link
                     key={index}
@@ -83,15 +87,15 @@ export const Navbar: React.FC = () => {
                     {link.text}
                   </Link>
                 ))}
-                
-                <Button 
+
+                <Button
                   variant="ghost"
                   onClick={handleLogout}
                   leftIcon={<LogOut size={18} />}
                 >
                   Logout
                 </Button>
-                
+
                 <Link to={profileRoute} className="flex items-center space-x-2 ml-2">
                   <Avatar
                     src={user.avatarUrl}
@@ -99,7 +103,9 @@ export const Navbar: React.FC = () => {
                     size="sm"
                     status={user.isOnline ? 'online' : 'offline'}
                   />
-                  <span className="text-sm font-medium text-gray-700">{user.name}</span>
+                  <span className="text-sm font-medium text-gray-700">
+                    {user.name}
+                  </span>
                 </Link>
               </div>
             ) : (

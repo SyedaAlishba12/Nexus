@@ -6,6 +6,7 @@ import { Card, CardBody, CardFooter } from '../ui/Card';
 import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { VideoCallButton } from '../video/VideoCallButton';
 
 interface EntrepreneurCardProps {
   entrepreneur: Entrepreneur;
@@ -92,6 +93,12 @@ export const EntrepreneurCard: React.FC<EntrepreneurCardProps> = ({
           >
             View Profile
           </Button>
+           <VideoCallButton 
+           variant="button"
+           participantName={entrepreneur.name}
+           participantRole="Entrepreneur"
+           className="flex-1"
+           />
         </CardFooter>
       )}
     </Card>
